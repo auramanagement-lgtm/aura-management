@@ -1,0 +1,11 @@
+{
+  "name": "aura-management",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

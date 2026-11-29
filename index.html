@@ -467,7 +467,7 @@
                             Démarrons votre projet
                         </h2>
                         <p class="text-slate-600 mt-4 text-base leading-relaxed">
-                            Remplissez le formulaire ci-contre ou écrivez-nous directement. Votre demande est transmise instantanément à notre équipe pour une réponse sous 24h ouvrées.
+                            Remplissez le formulaire ci-contre ou écrivez-nous directement. Votre demande sera enregistrée dans notre espace de gestion pour une réponse sous 24h ouvrées.
                         </p>
                     </div>
 
@@ -516,6 +516,9 @@
                             <input type="hidden" name="_subject" value="Nouvelle demande client - Aura Management">
                             <input type="hidden" name="_captcha" value="false">
                             <input type="hidden" name="_template" value="table">
+                            <label class="absolute -left-[10000px]" aria-hidden="true">Ne pas remplir
+                                <input type="text" name="website" tabindex="-1" autocomplete="off">
+                            </label>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                 <div>
@@ -577,7 +580,7 @@
                                 <!-- Option alternative d'envoi direct via le client mail -->
                                 <div class="text-center">
                                     <button type="button" id="mailto-fallback-btn" class="text-xs text-slate-500 hover:text-aura-indigo underline transition cursor-pointer">
-                                        Ou envoyer directement via mon application e-mail (aura.management.strategie@gmail.com)
+                                    En cas d’indisponibilité, envoyer par e-mail direct (demande non enregistrée au dashboard)
                                     </button>
                                 </div>
                             </div>
@@ -591,8 +594,9 @@
                             <div class="space-y-2 max-w-md mx-auto">
                                 <h3 class="text-2xl font-bold text-aura-navy">Demande envoyée !</h3>
                                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                                    Merci <span id="confirm-name" class="font-bold text-aura-navy"></span>. Votre demande concernant <span id="confirm-service" class="font-semibold text-aura-indigo"></span> a bien été transmise à <strong>aura.management.strategie@gmail.com</strong>.
+                                    Merci <span id="confirm-name" class="font-bold text-aura-navy"></span>. Votre demande concernant <span id="confirm-service" class="font-semibold text-aura-indigo"></span> a bien été enregistrée dans notre espace de gestion.
                                 </p>
+                                <p id="confirm-notification" class="hidden text-xs text-amber-700 pt-1">La demande est enregistrée, mais l’e-mail de notification n’a pas pu être envoyé.</p>
                                 <p class="text-xs text-slate-500 pt-2">
                                     Nous reviendrons vers vous à l'adresse <span id="confirm-email" class="underline"></span> sous 24 heures ouvrées.
                                 </p>
@@ -607,7 +611,7 @@
                         <!-- Message d'erreur réseau éventuel -->
                         <div id="form-error" class="hidden mt-4 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm text-center space-y-2">
                             <p class="font-semibold">L'envoi automatique n'a pas pu aboutir depuis cet environnement.</p>
-                            <p class="text-xs">Cliquez ci-dessous pour transmettre votre demande directement par e-mail :</p>
+                            <p class="text-xs">L’e-mail direct ne sera pas enregistré dans le dashboard :</p>
                             <a id="error-mailto-link" href="mailto:aura.management.strategie@gmail.com" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold text-xs hover:bg-rose-700 transition">
                                 <i data-lucide="mail" class="w-3.5 h-3.5"></i>
                                 <span>Envoyer vers aura.management.strategie@gmail.com</span>
@@ -664,6 +668,7 @@
                         <li><a href="#services" class="hover:text-white transition">Nos Expertises</a></li>
                         <li><a href="#methode" class="hover:text-white transition">Notre Méthodologie</a></li>
                         <li><a href="#contact" class="hover:text-white transition">Demander un devis</a></li>
+                        <li><a href="./admin.html" class="hover:text-white transition">Espace administrateur</a></li>
                     </ul>
                 </div>
 
@@ -768,7 +773,7 @@
                 }, 2500);
             });
 
-            // 7. Gestion de l'envoi réel du formulaire vers aura.management.strategie@gmail.com via FormSubmit AJAX
+            // 7. Enregistrement de la demande dans Netlify et notification par e-mail
             const quoteForm = document.getElementById('quote-form');
             const formSuccess = document.getElementById('form-success');
             const formError = document.getElementById('form-error');
@@ -813,29 +818,38 @@
                 submitBtn.disabled = true;
                 submitBtnText.textContent = 'Envoi en cours...';
 
-                const formData = new FormData(quoteForm);
-
                 try {
-                    const response = await fetch('https://formsubmit.co/ajax/aura.management.strategie@gmail.com', {
+                    const formData = new FormData(quoteForm);
+                    const response = await fetch('/.netlify/functions/contact', {
                         method: 'POST',
                         headers: {
-                            'Accept': 'application/json'
+                            'Content-Type': 'application/json'
                         },
-                        body: formData
+                        body: JSON.stringify({
+                            name: nameVal,
+                            company: document.getElementById('company').value.trim(),
+                            email: emailVal,
+                            service: serviceVal,
+                            budget: document.getElementById('budget').value,
+                            message: document.getElementById('message').value.trim(),
+                            website: formData.get('website')
+                        })
                     });
 
-                    if (response.ok) {
-                        document.getElementById('confirm-name').textContent = nameVal;
-                        document.getElementById('confirm-email').textContent = emailVal;
-                        document.getElementById('confirm-service').textContent = serviceVal || 'votre projet';
-
-                        quoteForm.classList.add('hidden');
-                        formSuccess.classList.remove('hidden');
-                    } else {
-                        throw new Error('Erreur serveur FormSubmit');
+                    const result = await response.json();
+                    if (!response.ok) {
+                        throw new Error(result.error || 'Erreur lors de l’enregistrement de la demande.');
                     }
+
+                    document.getElementById('confirm-name').textContent = nameVal;
+                    document.getElementById('confirm-email').textContent = emailVal;
+                    document.getElementById('confirm-service').textContent = serviceVal || 'votre projet';
+                    document.getElementById('confirm-notification').classList.toggle('hidden', result.notificationSent);
+                    quoteForm.classList.add('hidden');
+                    formSuccess.classList.remove('hidden');
                 } catch (err) {
                     document.getElementById('error-mailto-link').href = buildMailtoUrl();
+                    formError.querySelector('p').textContent = err.message || "L'envoi automatique n'a pas pu aboutir depuis cet environnement.";
                     formError.classList.remove('hidden');
                 } finally {
                     submitBtn.disabled = false;

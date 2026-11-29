@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Aura Management — Workspace & Opérations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            },
+            accent: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Styles personnalisés pour scrollbars subtiles, impression propre et transitions */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+
+    /* Styles dédiés à l'impression des devis */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: fixed;
+        inset: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 24px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        border: none !important;
+        z-index: 99999;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300">
+
+  <main id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <form id="auth-form" class="w-full max-w-sm p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl space-y-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Aura Management</p>
+        <h1 class="text-2xl font-bold mt-1">Espace administrateur</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Connectez-vous pour accéder aux demandes et aux données synchronisées.</p>
+      </div>
+      <label class="block text-sm font-medium" for="admin-password">Mot de passe administrateur</label>
+      <input id="admin-password" type="password" autocomplete="current-password" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <p id="auth-error" class="hidden text-sm text-rose-600 dark:text-rose-400" role="alert"></p>
+      <button id="auth-submit" type="submit" class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Se connecter</button>
+      <a href="./index.html" class="block text-center text-xs text-slate-500 hover:text-emerald-600">Retour au site</a>
+    </form>
+  </main>
+
+  <!-- Conteneur principal de l'application -->
+  <div id="app" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Barre de navigation mobile -->
+    <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 no-print">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+          AM
+        </div>
+        <div class="truncate">
+          <p class="text-sm font-semibold tracking-tight truncate">Aura Management</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Workspace & Opérations</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="mobile-theme-btn" type="button" aria-label="Changer de thème" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <!-- Icône injectée par JS -->
+        </button>
+        <button id="mobile-menu-btn" type="button" aria-label="Ouvrir le menu" class="p-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Overlay mobile pour le tiroir latéral -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs hidden lg:hidden no-print"></div>
+
+    <!-- Barre latérale gauche -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out no-print">
+      <div>
+        <!-- En-tête Marque -->
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800/80">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-slate-900 flex items-center justify-center text-amber-300 font-bold text-base shadow-md shrink-0">
+                AM
+              </div>
+              <div class="min-w-0">
+                <h1 class="text-sm font-bold tracking-tight text-slate-900 dark:text-white truncate">Aura Management</h1>
+                <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium truncate">Workspace & Opérations</p>
+              </div>
+            </div>
+            <button id="close-sidebar-btn" type="button" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Fermer le menu">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Liens officiels Aura Management -->
+          <div class="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+            <a href="https://aura-management-myn5.netlify.app" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition group">
+              <span class="truncate">aura-management-myn5.netlify.app</span>
+              <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7m0 0v7m0-7L10 14M5 5v14h14"/>
+              </svg>
+            </a>
+            <a href="mailto:aura.management.strategie@gmail.com" class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 transition">
+              <span class="truncate">aura.management.strategie@gmail.com</span>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Navigation principale -->
+        <nav class="p-3 space-y-1" aria-label="Navigation principale">
+          <button data-tab="dashboard" type="button" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+            </svg>
+            <span>Tableau de bord & Organisation</span>
+          </button>
+
+          <button data-tab="quotes" type="button" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span class="truncate">Gestion des Devis</span>
+            </span>
+            <span id="nav-quotes-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">0</span>
+          </button>
+
+          <button data-tab="schedule" type="button" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span class="truncate">Emploi du temps</span>
+            </span>
+            <span id="nav-schedule-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">0</span>
+          </button>
+
+          <button data-tab="inbox" type="button" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h16v13H4zM4 13h4l2 3h4l2-3h4M8 8h8"/>
+              </svg>
+              <span class="truncate">Demandes clients</span>
+            </span>
+            <span id="nav-requests-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Pied de barre latérale : Thème, Sauvegarde JSON & Données -->
+      <div class="p-3.5 border-t border-slate-100 dark:border-slate-800/80 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <button id="desktop-theme-btn" type="button" class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">
+            <span id="theme-icon-wrap"></span>
+            <span id="theme-label">Mode sombre</span>
+          </button>
+          <button id="export-json-btn" type="button" title="Exporter les données en JSON" class="px-3 py-2 rounded-xl text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/70 dark:border-emerald-800/60 transition">
+            Export JSON
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">
+            <span>Import JSON</span>
+            <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="clear-all-btn" type="button" title="Vider le workspace (les demandes clients sont conservées)" class="px-3 py-2 rounded-xl text-xs font-medium bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200/70 dark:border-rose-800/60 transition">
+            Vider le workspace
+          </button>
+        </div>
+
+        <button id="reset-demo-btn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Charger les données de démonstration
+        </button>
+
+        <button id="logout-btn" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Se déconnecter
+        </button>
+
+        <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 pt-0.5">
+          Synchronisation sécurisée avec Netlify
+        </p>
+      </div>
+    </aside>
+
+    <!-- Zone principale de contenu -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+      <!-- ===================================================================== -->
+      <!-- MODULE 1 : TABLEAU DE BORD & ORGANISATION                             -->
+      <!-- ===================================================================== -->
+      <section id="view-dashboard" class="view-section space-y-6">
+        <!-- En-tête de section & raccourcis officiels -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 mb-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Aura Management — Pilotage & Organisation
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Tableau de bord & Organisation
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Vue d'ensemble des devis, de l'agenda et des priorités opérationnelles.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 no-print">
+            <a href="https://aura-management-myn5.netlify.app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 shadow-xs transition">
+              <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/>
+              </svg>
+              <span>Site Aura Management</span>
+            </a>
+
+            <a href="mailto:aura.management.strategie@gmail.com?subject=Contact%20Aura%20Management" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white shadow-sm transition">
+              <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+              <span>aura.management.strategie@gmail.com</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Cartes KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- KPI 1 : Devis en cours -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Devis en cours (TTC)</span>
+              <span class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </span>
+            </div>
+            <p id="kpi-pending-amount" class="text-2xl font-bold text-slate-900 dark:text-white mt-3">0,00 €</p>
+            <p id="kpi-pending-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Brouillons & envoyés</p>
+          </div>
+
+          <!-- KPI 2 : Devis acceptés -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Devis acceptés (TTC)</span>
+              <span class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </span>
+            </div>
+            <p id="kpi-accepted-amount" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-3">0,00 €</p>
+            <p id="kpi-accepted-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Chiffre d'affaires validé</p>
+          </div>
+
+          <!-- KPI 3 : Taux de conversion -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Taux de conversion</span>
+              <span class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+              </span>
+            </div>
+            <p id="kpi-conversion-rate" class="text-2xl font-bold text-slate-900 dark:text-white mt-3">0 %</p>
+            <p id="kpi-conversion-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Acceptés / devis traités</p>
+          </div>
+
+          <!-- KPI 4 : Tâches & créneaux aujourd'hui -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Prévu aujourd'hui</span>
+              <span class="p-2 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+              </span>
+            </div>
+            <p id="kpi-today-items" class="text-2xl font-bold text-slate-900 dark:text-white mt-3">0</p>
+            <p id="kpi-today-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tâches & blocs agenda</p>
+          </div>
+        </div>
+
+        <!-- Grille Organisation & Projets / Tâches + Checklist Rapide & Aperçu du Jour -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <!-- Colonne principale (2/3) : Organisation & Projets / Tâches -->
+          <div class="xl:col-span-2 space-y-5">
+            <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white">Organisation & Projets / Tâches</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Rattachez vos actions à un client ou à un devis existant.</p>
+                </div>
+                <div class="text-right">
+                  <span id="tasks-progress-label" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">0 % complété</span>
+                </div>
+              </div>
+
+              <!-- Barre de progression globale -->
+              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-5">
+                <div id="tasks-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+
+              <!-- Formulaire d'ajout de tâche -->
+              <form id="task-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                <input id="task-title" type="text" required placeholder="Nouvelle tâche ou action stratégique..." class="lg:col-span-4 px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input id="task-client" type="text" placeholder="Client / Projet" class="lg:col-span-2 px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <select id="task-quote" class="lg:col-span-2 px-2.5 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="">Devis lié (aucun)</option>
+                </select>
+                <select id="task-priority" class="lg:col-span-2 px-2.5 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Haute">Priorité Haute</option>
+                  <option value="Moyenne" selected>Priorité Moyenne</option>
+                  <option value="Basse">Priorité Basse</option>
+                </select>
+                <div class="sm:col-span-2 lg:col-span-2 flex gap-2">
+                  <input id="task-due" type="date" class="w-full px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div class="sm:col-span-2 lg:col-span-12 flex justify-end">
+                  <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-xs">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Ajouter la tâche
+                  </button>
+                </div>
+              </form>
+
+              <!-- Filtres par statut et priorité -->
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-4">
+                <div class="flex flex-wrap items-center gap-1.5" id="task-status-filters">
+                  <button data-status="all" type="button" class="task-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Toutes</button>
+                  <button data-status="À faire" type="button" class="task-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">À faire</button>
+                  <button data-status="En cours" type="button" class="task-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">En cours</button>
+                  <button data-status="Terminé" type="button" class="task-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Terminé</button>
+                </div>
+
+                <select id="task-priority-filter" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+                  <option value="all">Toutes priorités</option>
+                  <option value="Haute">Haute</option>
+                  <option value="Moyenne">Moyenne</option>
+                  <option value="Basse">Basse</option>
+                </select>
+              </div>
+
+              <!-- Liste des tâches -->
+              <div id="tasks-list" class="space-y-2.5">
+                <!-- Injecté par JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Colonne latérale (1/3) : Checklist rapide & Créneaux du jour -->
+          <div class="space-y-5">
+            <!-- Checklist rapide -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Checklist rapide</h3>
+                <span id="checklist-counter" class="text-xs font-medium text-slate-400">0/0</span>
+              </div>
+              <form id="checklist-form" class="flex gap-2 mb-3">
+                <input id="checklist-input" type="text" placeholder="Point rapide..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="submit" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-emerald-600 text-white hover:opacity-90 transition">
+                  +
+                </button>
+              </form>
+              <ul id="checklist-items" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                <!-- Injecté par JS -->
+              </ul>
+            </div>
+
+            <!-- Aperçu créneaux du jour -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Agenda du jour</h3>
+                <button id="go-schedule-btn" type="button" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                  Voir la semaine →
+                </button>
+              </div>
+              <div id="dashboard-today-slots" class="space-y-2.5">
+                <!-- Injecté par JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODULE 2 : GESTION DES DEVIS                                          -->
+      <!-- ===================================================================== -->
+      <section id="view-quotes" class="view-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Gestion des Devis
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Édition, calcul automatique HT/TVA/TTC, suivi des statuts et impression officielle Aura Management.
+            </p>
+          </div>
+          <button id="new-quote-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white shadow-sm transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>Nouveau devis</span>
+          </button>
+        </div>
+
+        <!-- Totaux cumulés par statut -->
+        <div id="quotes-status-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Injecté par JS -->
+        </div>
+
+        <!-- Barre de recherche & filtre de statut -->
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="quote-status-filters">
+            <button data-qstatus="all" type="button" class="quote-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tous</button>
+            <button data-qstatus="Brouillon" type="button" class="quote-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Brouillon</button>
+            <button data-qstatus="Envoyé" type="button" class="quote-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Envoyé</button>
+            <button data-qstatus="Accepté" type="button" class="quote-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Accepté</button>
+            <button data-qstatus="Refusé" type="button" class="quote-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Refusé</button>
+          </div>
+
+          <div class="relative w-full md:w-72">
+            <input id="quote-search" type="text" placeholder="Rechercher numéro, client, objet..." class="w-full pl-9 pr-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Liste / Tableau des devis -->
+        <div id="quotes-list" class="grid grid-cols-1 gap-3.5">
+          <!-- Injecté par JS -->
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODULE 3 : EMPLOI DU TEMPS (PLANNING HEBDOMADAIRE)                    -->
+      <!-- ===================================================================== -->
+      <section id="view-schedule" class="view-section hidden space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Emploi du temps hebdomadaire
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Planification de 07h00 à 21h00, du Lundi au Dimanche, avec liaison directe aux devis et tâches.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-1 shadow-2xs">
+              <button id="prev-week-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Semaine précédente">
+                ← Préc.
+              </button>
+              <button id="current-week-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition">
+                Semaine courante
+              </button>
+              <button id="next-week-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Semaine suivante">
+                Suiv. →
+              </button>
+            </div>
+
+            <button id="new-slot-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              <span>Nouveau créneau</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Période affichée & légende des catégories -->
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Semaine :</span>
+            <span id="week-range-label" class="text-sm font-bold text-slate-900 dark:text-white"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Réunion client
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-medium">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>Production / Stratégie
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-medium">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>Suivi devis
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">
+              <span class="w-2 h-2 rounded-full bg-slate-500"></span>Administratif
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-medium">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>Pause / Perso
+            </span>
+          </div>
+        </div>
+
+        <!-- Grille hebdomadaire (07h00 - 21h00, Lundi - Dimanche) -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <div id="schedule-grid" class="min-w-[820px]">
+              <!-- Injecté par JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-inbox" class="view-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Demandes clients</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Demandes envoyées depuis le formulaire du site, stockées de façon centralisée.</p>
+          </div>
+          <button id="refresh-requests-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition">Actualiser</button>
+        </div>
+        <div id="requests-list" class="grid grid-cols-1 gap-3.5"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 1 : CRÉATION / ÉDITION DE DEVIS                                  -->
+  <!-- ======================================================================= -->
+  <div id="quote-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto no-print">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl my-8 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <h3 id="quote-modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Nouveau devis</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Aura Management — aura.management.strategie@gmail.com</p>
+        </div>
+        <button id="close-quote-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="quote-form" class="mt-4 space-y-5">
+        <input type="hidden" id="quote-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Numéro de devis</label>
+            <input id="quote-number" type="text" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Date d'émission</label>
+            <input id="quote-date" type="date" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Validité jusqu'au</label>
+            <input id="quote-validity" type="date" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Statut</label>
+            <select id="quote-status" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="Brouillon">Brouillon</option>
+              <option value="Envoyé">Envoyé</option>
+              <option value="Accepté">Accepté</option>
+              <option value="Refusé">Refusé</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Client / Organisation</label>
+            <input id="quote-client" type="text" required placeholder="Ex. Maison Lumière" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">E-mail client</label>
+            <input id="quote-client-email" type="email" placeholder="contact@client.fr" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Taux de TVA (%)</label>
+            <select id="quote-vat" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="20">20 % (Taux normal)</option>
+              <option value="10">10 % (Taux intermédiaire)</option>
+              <option value="5.5">5,5 % (Taux réduit)</option>
+              <option value="0">0 % (Exonéré / Franchise)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Objet du devis / Mission</label>
+          <input id="quote-subject" type="text" required placeholder="Ex. Accompagnement stratégique, structuration opérationnelle & pilotage" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+
+        <!-- Lignes de prestations dynamiques -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Lignes de prestations</label>
+            <button id="add-quote-item-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition">
+              + Ajouter une ligne
+            </button>
+          </div>
+
+          <div class="space-y-2" id="quote-items-container">
+            <!-- Lignes injectées par JS -->
+          </div>
+        </div>
+
+        <!-- Notes & Récapitulatif financier -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2">
+          <div class="lg:col-span-7">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Conditions & remarques</label>
+            <textarea id="quote-notes" rows="3" placeholder="Modalités de règlement, livrables, calendrier..." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+          <div class="lg:col-span-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-2 text-sm">
+            <div class="flex justify-between text-slate-600 dark:text-slate-300">
+              <span>Sous-total HT</span>
+              <span id="calc-subtotal" class="font-semibold">0,00 €</span>
+            </div>
+            <div class="flex justify-between text-slate-600 dark:text-slate-300">
+              <span>TVA (<span id="calc-vat-rate">20</span> %)</span>
+              <span id="calc-vat" class="font-semibold">0,00 €</span>
+            </div>
+            <div class="flex justify-between text-base font-bold text-slate-900 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-700">
+              <span>Total TTC</span>
+              <span id="calc-total" class="text-emerald-600 dark:text-emerald-400">0,00 €</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <button id="cancel-quote-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Annuler
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            Enregistrer le devis
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 2 : APERÇU & IMPRESSION PROPRE D'UN DEVIS                         -->
+  <!-- ======================================================================= -->
+  <div id="quote-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full p-5 sm:p-8 shadow-2xl my-8 max-h-[92vh] overflow-y-auto">
+      <!-- Barre d'actions (masquée à l'impression) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-200 dark:border-slate-800 no-print">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Aperçu officiel du devis</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="preview-mailto-btn" href="mailto:aura.management.strategie@gmail.com" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            <span>Envoyer par e-mail</span>
+          </a>
+          <button id="print-quote-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            <span>Imprimer / PDF</span>
+          </button>
+          <button id="close-preview-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Document imprimable -->
+      <div id="print-area" class="bg-white text-slate-900 rounded-xl p-2 sm:p-4 space-y-6">
+        <!-- Injecté par JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALE 3 : CRÉATION / ÉDITION DE CRÉNEAU EMPLOI DU TEMPS               -->
+  <!-- ======================================================================= -->
+  <div id="slot-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto no-print">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 id="slot-modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Nouveau créneau</h3>
+        <button id="close-slot-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="slot-form" class="mt-4 space-y-4">
+        <input type="hidden" id="slot-id" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Titre du créneau</label>
+          <input id="slot-title" type="text" required placeholder="Ex. Point stratégique & revue des devis" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Jour</label>
+            <select id="slot-day" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="0">Lundi</option>
+              <option value="1">Mardi</option>
+              <option value="2">Mercredi</option>
+              <option value="3">Jeudi</option>
+              <option value="4">Vendredi</option>
+              <option value="5">Samedi</option>
+              <option value="6">Dimanche</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Début</label>
+            <select id="slot-start" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Fin</label>
+            <select id="slot-end" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Catégorie (code couleur)</label>
+          <select id="slot-category" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <option value="Réunion client">Réunion client (Émeraude)</option>
+            <option value="Production / Stratégie">Production / Stratégie (Indigo)</option>
+            <option value="Suivi devis">Suivi devis (Or / Ambre)</option>
+            <option value="Administratif">Administratif (Ardoise)</option>
+            <option value="Pause / Perso">Pause / Perso (Rose)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Devis rattaché (optionnel)</label>
+            <select id="slot-quote" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="">Aucun devis</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tâche rattachée (optionnel)</label>
+            <select id="slot-task" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="">Aucune tâche</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Notes</label>
+          <textarea id="slot-notes" rows="2" placeholder="Ordre du jour, lien visio, objectifs..." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button id="delete-slot-btn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition">
+            Supprimer
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="cancel-slot-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Annuler
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              Enregistrer
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast / Boîte de message non bloquante -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * AURA MANAGEMENT — WORKSPACE & OPÉRATIONS
+     * Application complète : Tableau de bord & Organisation, Gestion des Devis,
+     * Emploi du temps hebdomadaire (07h00-21h00), persistance localStorage,
+     * export/import JSON, impression propre et données de démonstration.
+     * Site : https://aura-management-myn5.netlify.app
+     * Contact : aura.management.strategie@gmail.com
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'aura_management_workspace_v1';
+    const BRAND_NAME = 'Aura Management';
+    const BRAND_URL = 'https://aura-management-myn5.netlify.app';
+    const BRAND_EMAIL = 'aura.management.strategie@gmail.com';
+    let isAuthenticated = false;
+    let eventsBound = false;
+    let remoteSaveTimer = null;
+    let requests = [];
+
+    const DAYS_FR = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    const HOURS = Array.from({ length: 15 }, (_, idx) => idx + 7); // 07h à 21h (créneaux de 07:00 à 21:00)
+
+    const CATEGORY_STYLES = {
+      'Réunion client': {
+        badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200 border-emerald-300/70 dark:border-emerald-700/70',
+        card: 'bg-emerald-50/95 dark:bg-emerald-950/60 border-l-4 border-l-emerald-600 border-emerald-200/80 dark:border-emerald-800/70 text-emerald-950 dark:text-emerald-100'
+      },
+      'Production / Stratégie': {
+        badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/70 dark:text-indigo-200 border-indigo-300/70 dark:border-indigo-700/70',
+        card: 'bg-indigo-50/95 dark:bg-indigo-950/60 border-l-4 border-l-indigo-600 border-indigo-200/80 dark:border-indigo-800/70 text-indigo-950 dark:text-indigo-100'
+      },
+      'Suivi devis': {
+        badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200 border-amber-300/70 dark:border-amber-700/70',
+        card: 'bg-amber-50/95 dark:bg-amber-950/60 border-l-4 border-l-amber-500 border-amber-200/80 dark:border-amber-800/70 text-amber-950 dark:text-amber-100'
+      },
+      'Administratif': {
+        badge: 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border-slate-300/70 dark:border-slate-700',
+        card: 'bg-slate-100/95 dark:bg-slate-800/80 border-l-4 border-l-slate-600 border-slate-200/80 dark:border-slate-700 text-slate-900 dark:text-slate-100'
+      },
+      'Pause / Perso': {
+        badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/70 dark:text-rose-200 border-rose-300/70 dark:border-rose-700/70',
+        card: 'bg-rose-50/95 dark:bg-rose-950/60 border-l-4 border-l-rose-500 border-rose-200/80 dark:border-rose-800/70 text-rose-950 dark:text-rose-100'
+      }
+    };
+
+    const QUOTE_STATUS_STYLES = {
+      'Brouillon': 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+      'Envoyé': 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800/70',
+      'Accepté': 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70',
+      'Refusé': 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800/70'
+    };
+
+    // Utilitaires de date & formatage
+    function toISODate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      return toISODate(dt);
+    }
+
+    function getMondayOfWeek(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const day = dt.getDay(); // 0 = Dimanche, 1 = Lundi
+      const diff = day === 0 ? -6 : 1 - day;
+      dt.setDate(dt.getDate() + diff);
+      return toISODate(dt);
+    }
+
+    function formatDateFR(dateStr) {
+      if (!dateStr) return '—';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function formatShortDayFR(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+    }
+
+    function formatEuro(amount) {
+      return new Intl.NumberFormat('fr-FR', {
+        style: 'currency',
+        currency: 'EUR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(Number(amount) || 0);
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHTML(str = '') {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-slate-900 dark:bg-emerald-600 text-white border-emerald-500/30',
+        warn: 'bg-amber-600 text-white border-amber-400/30',
+        error: 'bg-rose-600 text-white border-rose-400/30'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl text-xs sm:text-sm font-medium shadow-lg border transition-all duration-200 ${colors[type] || colors.success}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    // Données de démonstration réalistes
+    function createDemoState() {
+      const today = toISODate(new Date());
+      const monday = getMondayOfWeek(today);
+
+      const q1Id = 'quote_demo_1';
+      const q2Id = 'quote_demo_2';
+      const q3Id = 'quote_demo_3';
+
+      const t1Id = 'task_demo_1';
+      const t2Id = 'task_demo_2';
+      const t3Id = 'task_demo_3';
+
+      return {
+        theme: 'light',
+        activeTab: 'dashboard',
+        weekStart: monday,
+        taskStatusFilter: 'all',
+        taskPriorityFilter: 'all',
+        quoteStatusFilter: 'all',
+        quoteSearch: '',
+        quotes: [
+          {
+            id: q1Id,
+            number: 'DEV-2026-001',
+            client: 'Maison Lumière',
+            clientEmail: 'direction@maison-lumiere.fr',
+            subject: 'Accompagnement stratégique, structuration opérationnelle & pilotage mensuel',
+            issueDate: addDays(today, -6),
+            validUntil: addDays(today, 24),
+            status: 'Accepté',
+            vatRate: 20,
+            items: [
+              { id: uid('item'), description: 'Audit organisationnel & feuille de route stratégique', qty: 1, unitPrice: 1800 },
+              { id: uid('item'), description: 'Pilotage opérationnel & tableaux de bord (mois 1)', qty: 1, unitPrice: 1400 }
+            ],
+            notes: 'Acompte de 30 % à la signature, solde à 30 jours net.'
+          },
+          {
+            id: q2Id,
+            number: 'DEV-2026-002',
+            client: 'Atelier Horizon',
+            clientEmail: 'contact@atelier-horizon.fr',
+            subject: 'Refonte du positionnement, offre commerciale & organisation interne',
+            issueDate: addDays(today, -3),
+            validUntil: addDays(today, 27),
+            status: 'Envoyé',
+            vatRate: 20,
+            items: [
+              { id: uid('item'), description: 'Atelier de cadrage stratégique & proposition de valeur', qty: 2, unitPrice: 950 },
+              { id: uid('item'), description: 'Déploiement des processus & suivi de mise en œuvre', qty: 1, unitPrice: 1250 }
+            ],
+            notes: 'Devis valable 30 jours. Contact dédié : aura.management.strategie@gmail.com'
+          },
+          {
+            id: q3Id,
+            number: 'DEV-2026-003',
+            client: 'Verve & Co',
+            clientEmail: 'hello@verve-co.fr',
+            subject: 'Session intensive de structuration d’activité & planification trimestrielle',
+            issueDate: today,
+            validUntil: addDays(today, 30),
+            status: 'Brouillon',
+            vatRate: 20,
+            items: [
+              { id: uid('item'), description: 'Diagnostic express & plan d’action 90 jours', qty: 1, unitPrice: 1100 }
+            ],
+            notes: 'À finaliser après validation du périmètre avec le client.'
+          }
+        ],
+        tasks: [
+          {
+            id: t1Id,
+            title: 'Préparer le kit de lancement & calendrier des livrables',
+            client: 'Maison Lumière',
+            quoteId: q1Id,
+            priority: 'Haute',
+            status: 'En cours',
+            dueDate: today
+          },
+          {
+            id: t2Id,
+            title: 'Relancer pour validation du devis DEV-2026-002',
+            client: 'Atelier Horizon',
+            quoteId: q2Id,
+            priority: 'Haute',
+            status: 'À faire',
+            dueDate: today
+          },
+          {
+            id: t3Id,
+            title: 'Mettre à jour les offres stratégiques sur le portail web',
+            client: 'Aura Management',
+            quoteId: '',
+            priority: 'Moyenne',
+            status: 'Terminé',
+            dueDate: addDays(today, -1)
+          },
+          {
+            id: uid('task'),
+            title: 'Finaliser la proposition chiffrée du plan 90 jours',
+            client: 'Verve & Co',
+            quoteId: q3Id,
+            priority: 'Moyenne',
+            status: 'À faire',
+            dueDate: addDays(today, 2)
+          }
+        ],
+        checklist: [
+          { id: uid('chk'), text: 'Vérifier les retours e-mail sur aura.management.strategie@gmail.com', done: true },
+          { id: uid('chk'), text: 'Contrôler les liens actifs sur aura-management-myn5.netlify.app', done: true },
+          { id: uid('chk'), text: 'Valider les créneaux clients de la semaine', done: false }
+        ],
+        slots: [
+          {
+            id: uid('slot'),
+            weekStart: monday,
+            dayIndex: 0,
+            startHour: 9,
+            endHour: 11,
+            title: 'Cadrage stratégique & kick-off client',
+            category: 'Réunion client',
+            quoteId: q1Id,
+            taskId: t1Id,
+            notes: 'Revue des priorités et jalons.'
+          },
+          {
+            id: uid('slot'),
+            weekStart: monday,
+            dayIndex: 1,
+            startHour: 14,
+            endHour: 16,
+            title: 'Structuration offre & suivi devis',
+            category: 'Suivi devis',
+            quoteId: q2Id,
+            taskId: t2Id,
+            notes: 'Préparation de la relance et ajustements tarifaires.'
+          },
+          {
+            id: uid('slot'),
+            weekStart: monday,
+            dayIndex: 2,
+            startHour: 10,
+            endHour: 12,
+            title: 'Production stratégique & organisation interne',
+            category: 'Production / Stratégie',
+            quoteId: q1Id,
+            taskId: t1Id,
+            notes: 'Rédaction des supports et modèles de pilotage.'
+          },
+          {
+            id: uid('slot'),
+            weekStart: monday,
+            dayIndex: 4,
+            startHour: 16,
+            endHour: 17,
+            title: 'Bilan hebdomadaire & administratif',
+            category: 'Administratif',
+            quoteId: '',
+            taskId: '',
+            notes: 'Archivage devis et préparation semaine suivante.'
+          }
+        ]
+      };
+    }
+
+    // Données initiales vides : prêtes à recevoir uniquement vos vraies valeurs saisies
+    function createEmptyState() {
+      const today = toISODate(new Date());
+      return {
+        theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+        activeTab: 'dashboard',
+        weekStart: getMondayOfWeek(today),
+        taskStatusFilter: 'all',
+        taskPriorityFilter: 'all',
+        quoteStatusFilter: 'all',
+        quoteSearch: '',
+        quotes: [],
+        tasks: [],
+        checklist: [],
+        slots: []
+      };
+    }
+
+    // Chargement & sauvegarde dans localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const empty = createEmptyState();
+          saveState(empty);
+          return empty;
+        }
+        const parsed = JSON.parse(raw);
+        const fallback = createEmptyState();
+        return {
+          ...fallback,
+          ...parsed,
+          quotes: Array.isArray(parsed.quotes) ? parsed.quotes : [],
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+          checklist: Array.isArray(parsed.checklist) ? parsed.checklist : [],
+          slots: Array.isArray(parsed.slots) ? parsed.slots : []
+        };
+      } catch (err) {
+        console.error('Erreur de lecture localStorage :', err);
+        showToast('Erreur de lecture des données locales, initialisation à vide.', 'warn');
+        const empty = createEmptyState();
+        saveState(empty);
+        return empty;
+      }
+    }
+
+    function saveState(nextState = state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      } catch (err) {
+        console.error('Erreur de sauvegarde localStorage :', err);
+        showToast('Impossible de sauvegarder dans le navigateur.', 'error');
+      }
+      queueWorkspaceSave();
+    }
+
+    let state = loadState();
+
+    function showAuthScreen(message = '') {
+      isAuthenticated = false;
+      clearTimeout(remoteSaveTimer);
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      const error = document.getElementById('auth-error');
+      error.textContent = message;
+      error.classList.toggle('hidden', !message);
+    }
+
+    async function adminFetch(url, options = {}) {
+      let response;
+      try {
+        response = await fetch(url, { cache: 'no-store', ...options });
+      } catch (error) {
+        throw new Error('Connexion à Netlify impossible. Vérifiez votre réseau puis réessayez.');
+      }
+
+      let payload;
+      try {
+        payload = await response.json();
+      } catch (error) {
+        throw new Error('Réponse invalide du serveur Netlify.');
+      }
+
+      if (response.status === 401) {
+        const isLoginAttempt = url.endsWith('/admin-auth') && options.method === 'POST';
+        const message = isLoginAttempt ? payload.error : 'Votre session a expiré. Connectez-vous à nouveau.';
+        showAuthScreen(message);
+        throw new Error(message);
+      }
+      if (!response.ok) {
+        throw new Error(payload.error || 'La requête a échoué.');
+      }
+      return payload;
+    }
+
+    function queueWorkspaceSave() {
+      if (!isAuthenticated) return;
+      clearTimeout(remoteSaveTimer);
+      remoteSaveTimer = setTimeout(async () => {
+        try {
+          await adminFetch('/.netlify/functions/admin-data', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ workspace: state })
+          });
+        } catch (error) {
+          if (isAuthenticated) showToast(`Synchronisation impossible : ${error.message}`, 'error');
+        }
+      }, 700);
+    }
+
+    async function unlockWorkspace() {
+      const data = await adminFetch('/.netlify/functions/admin-data');
+      if (data.workspace) {
+        const fallback = createEmptyState();
+        state = {
+          ...fallback,
+          ...data.workspace,
+          quotes: Array.isArray(data.workspace.quotes) ? data.workspace.quotes : [],
+          tasks: Array.isArray(data.workspace.tasks) ? data.workspace.tasks : [],
+          checklist: Array.isArray(data.workspace.checklist) ? data.workspace.checklist : [],
+          slots: Array.isArray(data.workspace.slots) ? data.workspace.slots : []
+        };
+      }
+
+      requests = Array.isArray(data.requests) ? data.requests : [];
+      isAuthenticated = true;
+      if (!data.workspace) {
+        await adminFetch('/.netlify/functions/admin-data', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ workspace: state })
+        });
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      if (!eventsBound) {
+        bindEvents();
+        eventsBound = true;
+      }
+      applyTheme();
+      setActiveTab(state.activeTab || 'dashboard');
+    }
+
+    async function initializeAdmin() {
+      try {
+        const session = await adminFetch('/.netlify/functions/admin-auth');
+        if (!session.authenticated) {
+          showAuthScreen();
+          return;
+        }
+        await unlockWorkspace();
+      } catch (error) {
+        showAuthScreen(error.message);
+      }
+    }
+
+    function renderRequests() {
+      const list = document.getElementById('requests-list');
+      if (!requests.length) {
+        list.innerHTML = `
+          <div class="p-10 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Aucune demande client pour le moment.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Les formulaires envoyés depuis le site apparaîtront ici.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = requests.map((request) => `
+        <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-bold text-slate-900 dark:text-white">${escapeHTML(request.name)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">${escapeHTML(request.status || 'Nouvelle')}</span>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300">${escapeHTML(request.company)} · ${escapeHTML(request.service)}</p>
+              <a class="text-xs text-emerald-700 dark:text-emerald-400 hover:underline" href="mailto:${encodeURIComponent(request.email)}">${escapeHTML(request.email)}</a>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(request.budget || 'Budget non renseigné')} · ${escapeHTML(new Date(request.createdAt).toLocaleString('fr-FR'))}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="mailto:${encodeURIComponent(request.email)}?subject=${encodeURIComponent('Votre demande - Aura Management')}" class="px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Répondre</a>
+              <button data-delete-request="${escapeHTML(request.storageKey)}" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50">Supprimer</button>
+            </div>
+          </div>
+          <p class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words">${escapeHTML(request.message)}</p>
+        </article>
+      `).join('');
+    }
+
+    // Calculs financiers d'un devis
+    function computeQuoteTotals(quote) {
+      const subtotal = (quote.items || []).reduce((sum, item) => {
+        const qty = Number(item.qty) || 0;
+        const unitPrice = Number(item.unitPrice) || 0;
+        return sum + qty * unitPrice;
+      }, 0);
+      const vatRate = Number(quote.vatRate) || 0;
+      const vatAmount = subtotal * (vatRate / 100);
+      const total = subtotal + vatAmount;
+      return { subtotal, vatAmount, total };
+    }
+
+    function generateNextQuoteNumber() {
+      const year = new Date().getFullYear();
+      const prefix = `DEV-${year}-`;
+      let maxNum = 0;
+      for (const q of state.quotes) {
+        if (typeof q.number === 'string' && q.number.startsWith(prefix)) {
+          const num = parseInt(q.number.slice(prefix.length), 10);
+          if (!Number.isNaN(num) && num > maxNum) maxNum = num;
+        }
+      }
+      return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+    }
+
+    // Gestion du thème clair / sombre
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const label = document.getElementById('theme-label');
+      const iconWrap = document.getElementById('theme-icon-wrap');
+      const mobileBtn = document.getElementById('mobile-theme-btn');
+
+      const sunSvg = `<svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`;
+      const moonSvg = `<svg class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>`;
+
+      if (label) label.textContent = isDark ? 'Mode clair' : 'Mode sombre';
+      if (iconWrap) iconWrap.innerHTML = isDark ? sunSvg : moonSvg;
+      if (mobileBtn) mobileBtn.innerHTML = isDark ? sunSvg : moonSvg;
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    // Navigation entre les 3 modules
+    function setActiveTab(tabName) {
+      if (!['dashboard', 'quotes', 'schedule', 'inbox'].includes(tabName)) {
+        tabName = 'dashboard';
+      }
+      state.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.view-section').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `view-${tabName}`);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = `nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left ${
+          isActive
+            ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+
+      closeMobileSidebar();
+      renderAll();
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // RENDU MODULE 1 : TABLEAU DE BORD & ORGANISATION
+    // =========================================================================
+    function renderDashboard() {
+      const today = toISODate(new Date());
+      const currentMonday = getMondayOfWeek(today);
+      const todayDayIndex = (() => {
+        const d = new Date().getDay();
+        return d === 0 ? 6 : d - 1;
+      })();
+
+      // Calculs KPI Devis
+      let pendingTTC = 0;
+      let pendingCount = 0;
+      let acceptedTTC = 0;
+      let acceptedCount = 0;
+      let refusedCount = 0;
+
+      for (const q of state.quotes) {
+        const { total } = computeQuoteTotals(q);
+        if (q.status === 'Brouillon' || q.status === 'Envoyé') {
+          pendingTTC += total;
+          pendingCount += 1;
+        } else if (q.status === 'Accepté') {
+          acceptedTTC += total;
+          acceptedCount += 1;
+        } else if (q.status === 'Refusé') {
+          refusedCount += 1;
+        }
+      }
+
+      const decidedTotal = acceptedCount + refusedCount;
+      const conversionRate = decidedTotal > 0 ? Math.round((acceptedCount / decidedTotal) * 100) : 0;
+
+      // Tâches & créneaux du jour
+      const todayTasks = state.tasks.filter((t) => t.dueDate === today && t.status !== 'Terminé');
+      const todaySlots = state.slots.filter((s) => s.weekStart === currentMonday && Number(s.dayIndex) === todayDayIndex);
+
+      document.getElementById('kpi-pending-amount').textContent = formatEuro(pendingTTC);
+      document.getElementById('kpi-pending-sub').textContent = `${pendingCount} devis en attente / brouillon`;
+
+      document.getElementById('kpi-accepted-amount').textContent = formatEuro(acceptedTTC);
+      document.getElementById('kpi-accepted-sub').textContent = `${acceptedCount} devis accepté(s)`;
+
+      document.getElementById('kpi-conversion-rate').textContent = `${conversionRate} %`;
+      document.getElementById('kpi-conversion-sub').textContent = `${acceptedCount} accepté(s) sur ${decidedTotal} clôturé(s)`;
+
+      document.getElementById('kpi-today-items').textContent = String(todayTasks.length + todaySlots.length);
+      document.getElementById('kpi-today-sub').textContent = `${todayTasks.length} tâche(s) · ${todaySlots.length} créneau(x)`;
+
+      // Mise à jour sélecteur de devis dans le formulaire de tâche
+      const taskQuoteSelect = document.getElementById('task-quote');
+      const prevQuoteVal = taskQuoteSelect.value;
+      taskQuoteSelect.innerHTML = `<option value="">Devis lié (aucun)</option>` + state.quotes.map((q) =>
+        `<option value="${escapeHTML(q.id)}">${escapeHTML(q.number)} — ${escapeHTML(q.client)}</option>`
+      ).join('');
+      if (state.quotes.some((q) => q.id === prevQuoteVal)) {
+        taskQuoteSelect.value = prevQuoteVal;
+      }
+
+      // Progression globale des tâches
+      const totalTasks = state.tasks.length;
+      const doneTasks = state.tasks.filter((t) => t.status === 'Terminé').length;
+      const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+      document.getElementById('tasks-progress-label').textContent = `${pct} % complété (${doneTasks}/${totalTasks})`;
+      document.getElementById('tasks-progress-bar').style.width = `${pct}%`;
+
+      // Boutons de filtre statut tâches
+      document.querySelectorAll('.task-filter-btn').forEach((btn) => {
+        const active = btn.dataset.status === state.taskStatusFilter;
+        btn.className = `task-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active
+            ? 'bg-emerald-600 text-white shadow-2xs'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+      });
+      document.getElementById('task-priority-filter').value = state.taskPriorityFilter;
+
+      // Liste filtrée des tâches
+      const filteredTasks = state.tasks.filter((t) => {
+        const statusOk = state.taskStatusFilter === 'all' || t.status === state.taskStatusFilter;
+        const prioOk = state.taskPriorityFilter === 'all' || t.priority === state.taskPriorityFilter;
+        return statusOk && prioOk;
+      });
+
+      const tasksListEl = document.getElementById('tasks-list');
+      if (filteredTasks.length === 0) {
+        const isCompletelyEmpty = state.tasks.length === 0;
+        tasksListEl.innerHTML = `
+          <div class="p-8 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 space-y-2">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              ${isCompletelyEmpty ? 'Aucune tâche enregistrée pour le moment' : 'Aucune tâche ne correspond aux filtres sélectionnés'}
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              ${isCompletelyEmpty
+                ? 'Utilisez le formulaire ci-dessus pour ajouter vos vraies actions, missions clients ou tâches liées à vos devis.'
+                : 'Modifiez le filtre de statut ou de priorité pour afficher vos tâches.'}
+            </p>
+          </div>
+        `;
+      } else {
+        const prioBadge = {
+          'Haute': 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300',
+          'Moyenne': 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300',
+          'Basse': 'bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300'
+        };
+
+        tasksListEl.innerHTML = filteredTasks.map((t) => {
+          const linkedQuote = state.quotes.find((q) => q.id === t.quoteId);
+          const isDone = t.status === 'Terminé';
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-300 dark:hover:border-emerald-700 transition">
+              <div class="flex items-start gap-3 min-w-0">
+                <button data-toggle-task="${escapeHTML(t.id)}" type="button" title="Basculer Terminé / À faire" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                  isDone
+                    ? 'bg-emerald-600 border-emerald-600 text-white'
+                    : 'border-slate-300 dark:border-slate-600 hover:border-emerald-500'
+                }">
+                  ${isDone ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                </button>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'} break-words">
+                    ${escapeHTML(t.title)}
+                  </p>
+                  <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    ${t.client ? `<span class="font-medium text-slate-700 dark:text-slate-300">${escapeHTML(t.client)}</span>` : ''}
+                    ${linkedQuote ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono text-[11px]">${escapeHTML(linkedQuote.number)}</span>` : ''}
+                    ${t.dueDate ? `<span>Échéance : ${escapeHTML(formatDateFR(t.dueDate))}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2 shrink-0">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${prioBadge[t.priority] || prioBadge['Moyenne']}">
+                  ${escapeHTML(t.priority)}
+                </span>
+                <select data-task-status="${escapeHTML(t.id)}" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="À faire" ${t.status === 'À faire' ? 'selected' : ''}>À faire</option>
+                  <option value="En cours" ${t.status === 'En cours' ? 'selected' : ''}>En cours</option>
+                  <option value="Terminé" ${t.status === 'Terminé' ? 'selected' : ''}>Terminé</option>
+                </select>
+                <button data-delete-task="${escapeHTML(t.id)}" type="button" title="Supprimer la tâche" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Checklist rapide
+      const chkDoneCount = state.checklist.filter((c) => c.done).length;
+      document.getElementById('checklist-counter').textContent = `${chkDoneCount}/${state.checklist.length}`;
+      const chkListEl = document.getElementById('checklist-items');
+      if (state.checklist.length === 0) {
+        chkListEl.innerHTML = `<li class="text-xs text-slate-400 py-2">Ajoutez vos points rapides du jour ci-dessus.</li>`;
+      } else {
+        chkListEl.innerHTML = state.checklist.map((item) => `
+          <li class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+            <button data-toggle-chk="${escapeHTML(item.id)}" type="button" class="flex items-center gap-2.5 text-left min-w-0 flex-1">
+              <span class="w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
+                item.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-600'
+              }">
+                ${item.done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </span>
+              <span class="text-xs ${item.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'} truncate">
+                ${escapeHTML(item.text)}
+              </span>
+            </button>
+            <button data-delete-chk="${escapeHTML(item.id)}" type="button" class="text-slate-400 hover:text-rose-500 p-1" title="Supprimer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </li>
+        `).join('');
+      }
+
+      // Créneaux du jour dans le tableau de bord
+      const todaySlotsEl = document.getElementById('dashboard-today-slots');
+      const sortedTodaySlots = [...todaySlots].sort((a, b) => a.startHour - b.startHour);
+      if (sortedTodaySlots.length === 0) {
+        todaySlotsEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-center text-xs text-slate-500 dark:text-slate-400 space-y-1">
+            <p class="font-medium text-slate-700 dark:text-slate-300">Aucun créneau aujourd'hui (${DAYS_FR[todayDayIndex]})</p>
+            <p>Ouvrez l'emploi du temps pour planifier vos rendez-vous ou blocs de travail.</p>
+          </div>
+        `;
+      } else {
+        todaySlotsEl.innerHTML = sortedTodaySlots.map((s) => {
+          const styleObj = CATEGORY_STYLES[s.category] || CATEGORY_STYLES['Administratif'];
+          return `
+            <div class="p-3 rounded-xl border ${styleObj.card}">
+              <div class="flex items-center justify-between text-[11px] font-semibold opacity-80">
+                <span>${String(s.startHour).padStart(2, '0')}:00 – ${String(s.endHour).padStart(2, '0')}:00</span>
+                <span>${escapeHTML(s.category)}</span>
+              </div>
+              <p class="text-xs font-bold mt-1">${escapeHTML(s.title)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // RENDU MODULE 2 : GESTION DES DEVIS
+    // =========================================================================
+    function renderQuotes() {
+      const statuses = ['Brouillon', 'Envoyé', 'Accepté', 'Refusé'];
+      const summaryEl = document.getElementById('quotes-status-summary');
+
+      summaryEl.innerHTML = statuses.map((st) => {
+        const matching = state.quotes.filter((q) => q.status === st);
+        const sumTTC = matching.reduce((acc, q) => acc + computeQuoteTotals(q).total, 0);
+        return `
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${QUOTE_STATUS_STYLES[st]}">${st}</span>
+              <span class="text-xs font-medium text-slate-400">${matching.length} devis</span>
+            </div>
+            <p class="text-lg font-bold text-slate-900 dark:text-white mt-2.5">${formatEuro(sumTTC)}</p>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.quote-filter-btn').forEach((btn) => {
+        const active = btn.dataset.qstatus === state.quoteStatusFilter;
+        btn.className = `quote-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active
+            ? 'bg-emerald-600 text-white shadow-2xs'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+      });
+
+      const searchTerm = (state.quoteSearch || '').trim().toLowerCase();
+      const filtered = state.quotes.filter((q) => {
+        const statusOk = state.quoteStatusFilter === 'all' || q.status === state.quoteStatusFilter;
+        if (!statusOk) return false;
+        if (!searchTerm) return true;
+        return (
+          (q.number || '').toLowerCase().includes(searchTerm) ||
+          (q.client || '').toLowerCase().includes(searchTerm) ||
+          (q.subject || '').toLowerCase().includes(searchTerm) ||
+          (q.clientEmail || '').toLowerCase().includes(searchTerm)
+        );
+      });
+
+      const listEl = document.getElementById('quotes-list');
+      if (filtered.length === 0) {
+        const isCompletelyEmpty = state.quotes.length === 0;
+        listEl.innerHTML = `
+          <div class="p-10 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 space-y-3">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              ${isCompletelyEmpty ? 'Aucun devis réel saisi pour l’instant' : 'Aucun devis ne correspond à votre recherche'}
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              ${isCompletelyEmpty
+                ? 'Cliquez sur « Nouveau devis » pour créer votre premier devis client avec calcul automatique HT/TVA/TTC, aperçu imprimable et envoi vers aura.management.strategie@gmail.com.'
+                : 'Effacez la recherche ou sélectionnez un autre statut pour voir vos devis.'}
+            </p>
+            ${isCompletelyEmpty ? `
+              <button type="button" id="empty-create-quote-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-2xs">
+                + Créer mon premier devis
+              </button>
+            ` : ''}
+          </div>
+        `;
+        const emptyCreateBtn = document.getElementById('empty-create-quote-btn');
+        if (emptyCreateBtn) {
+          emptyCreateBtn.addEventListener('click', () => openQuoteModal(null));
+        }
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((q) => {
+        const { subtotal, vatAmount, total } = computeQuoteTotals(q);
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-emerald-300 dark:hover:border-emerald-700 transition">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+                    ${escapeHTML(q.number)}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${QUOTE_STATUS_STYLES[q.status] || QUOTE_STATUS_STYLES['Brouillon']}">
+                    ${escapeHTML(q.status)}
+                  </span>
+                  <span class="text-xs text-slate-400">Émis le ${escapeHTML(formatDateFR(q.issueDate))} · Valide jusqu'au ${escapeHTML(formatDateFR(q.validUntil))}</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white truncate">
+                  ${escapeHTML(q.client)} <span class="font-normal text-slate-500 dark:text-slate-400">— ${escapeHTML(q.subject)}</span>
+                </h3>
+                ${q.clientEmail ? `<p class="text-xs text-slate-500 dark:text-slate-400">Client : ${escapeHTML(q.clientEmail)}</p>` : ''}
+              </div>
+
+              <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0">
+                <div class="sm:text-right">
+                  <p class="text-lg font-bold text-slate-900 dark:text-white">${formatEuro(total)}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">HT ${formatEuro(subtotal)} · TVA ${escapeHTML(String(q.vatRate))}% (${formatEuro(vatAmount)})</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select data-quote-quick-status="${escapeHTML(q.id)}" title="Changer le statut" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <option value="Brouillon" ${q.status === 'Brouillon' ? 'selected' : ''}>Brouillon</option>
+                    <option value="Envoyé" ${q.status === 'Envoyé' ? 'selected' : ''}>Envoyé</option>
+                    <option value="Accepté" ${q.status === 'Accepté' ? 'selected' : ''}>Accepté</option>
+                    <option value="Refusé" ${q.status === 'Refusé' ? 'selected' : ''}>Refusé</option>
+                  </select>
+                  <button data-preview-quote="${escapeHTML(q.id)}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition">
+                    Aperçu / Imprimer
+                  </button>
+                  <button data-edit-quote="${escapeHTML(q.id)}" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    Éditer
+                  </button>
+                  <button data-duplicate-quote="${escapeHTML(q.id)}" type="button" title="Dupliquer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    Dupliquer
+                  </button>
+                  <button data-delete-quote="${escapeHTML(q.id)}" type="button" title="Supprimer" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modale Formulaire Devis
+    let draftQuoteItems = [];
+
+    function renderQuoteItemRows() {
+      const container = document.getElementById('quote-items-container');
+      if (draftQuoteItems.length === 0) {
+        draftQuoteItems.push({ id: uid('item'), description: '', qty: 1, unitPrice: 0 });
+      }
+      container.innerHTML = draftQuoteItems.map((item, idx) => `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+          <input type="text" data-item-idx="${idx}" data-item-field="description" value="${escapeHTML(item.description)}" placeholder="Désignation de la prestation..." required class="sm:col-span-6 px-3 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+          <input type="number" step="0.5" min="0.5" data-item-idx="${idx}" data-item-field="qty" value="${item.qty}" required class="sm:col-span-2 px-2.5 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-right" title="Quantité" />
+          <input type="number" step="0.01" min="0" data-item-idx="${idx}" data-item-field="unitPrice" value="${item.unitPrice}" required class="sm:col-span-3 px-2.5 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-right" title="Prix unitaire HT (€)" />
+          <div class="sm:col-span-1 flex justify-end">
+            <button type="button" data-remove-item="${idx}" title="Supprimer la ligne" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition ${draftQuoteItems.length <= 1 ? 'opacity-30 pointer-events-none' : ''}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      recalcQuoteModalTotals();
+    }
+
+    function recalcQuoteModalTotals() {
+      const vatRate = Number(document.getElementById('quote-vat').value) || 0;
+      const { subtotal, vatAmount, total } = computeQuoteTotals({
+        items: draftQuoteItems,
+        vatRate
+      });
+      document.getElementById('calc-subtotal').textContent = formatEuro(subtotal);
+      document.getElementById('calc-vat-rate').textContent = String(vatRate);
+      document.getElementById('calc-vat').textContent = formatEuro(vatAmount);
+      document.getElementById('calc-total').textContent = formatEuro(total);
+    }
+
+    function openQuoteModal(quoteToEdit = null) {
+      const today = toISODate(new Date());
+      document.getElementById('quote-id').value = quoteToEdit ? quoteToEdit.id : '';
+      document.getElementById('quote-modal-title').textContent = quoteToEdit ? `Modifier ${quoteToEdit.number}` : 'Nouveau devis';
+      document.getElementById('quote-number').value = quoteToEdit ? quoteToEdit.number : generateNextQuoteNumber();
+      document.getElementById('quote-date').value = quoteToEdit ? quoteToEdit.issueDate : today;
+      document.getElementById('quote-validity').value = quoteToEdit ? quoteToEdit.validUntil : addDays(today, 30);
+      document.getElementById('quote-status').value = quoteToEdit ? quoteToEdit.status : 'Brouillon';
+      document.getElementById('quote-client').value = quoteToEdit ? quoteToEdit.client : '';
+      document.getElementById('quote-client-email').value = quoteToEdit ? (quoteToEdit.clientEmail || '') : '';
+      document.getElementById('quote-vat').value = quoteToEdit ? String(quoteToEdit.vatRate) : '20';
+      document.getElementById('quote-subject').value = quoteToEdit ? quoteToEdit.subject : '';
+      document.getElementById('quote-notes').value = quoteToEdit ? (quoteToEdit.notes || '') : '';
+
+      draftQuoteItems = quoteToEdit && Array.isArray(quoteToEdit.items) && quoteToEdit.items.length > 0
+        ? quoteToEdit.items.map((it) => ({ ...it }))
+        : [{ id: uid('item'), description: '', qty: 1, unitPrice: 0 }];
+
+      renderQuoteItemRows();
+      const modal = document.getElementById('quote-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuoteModal() {
+      const modal = document.getElementById('quote-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Aperçu & Impression Devis
+    function openQuotePreview(quoteId) {
+      const quote = state.quotes.find((q) => q.id === quoteId);
+      if (!quote) return;
+
+      const { subtotal, vatAmount, total } = computeQuoteTotals(quote);
+      const printArea = document.getElementById('print-area');
+
+      printArea.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-slate-200">
+          <div>
+            <div class="inline-flex items-center gap-2 text-emerald-700 font-bold text-lg">
+              <span class="w-8 h-8 rounded-lg bg-emerald-700 text-amber-300 inline-flex items-center justify-center text-xs font-extrabold">AM</span>
+              <span>${escapeHTML(BRAND_NAME)}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1.5">Site officiel : <a href="${BRAND_URL}" class="underline text-emerald-700">${BRAND_URL}</a></p>
+            <p class="text-xs text-slate-600">Contact & gestion : <a href="mailto:${BRAND_EMAIL}" class="underline">${BRAND_EMAIL}</a></p>
+          </div>
+
+          <div class="sm:text-right">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Devis</p>
+            <p class="text-xl font-extrabold font-mono text-slate-900 mt-0.5">${escapeHTML(quote.number)}</p>
+            <p class="text-xs text-slate-600 mt-1">Émis le : <strong>${escapeHTML(formatDateFR(quote.issueDate))}</strong></p>
+            <p class="text-xs text-slate-600">Validité : <strong>${escapeHTML(formatDateFR(quote.validUntil))}</strong></p>
+            <p class="text-xs text-slate-600 mt-0.5">Statut : <strong>${escapeHTML(quote.status)}</strong></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Client</p>
+            <p class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(quote.client)}</p>
+            ${quote.clientEmail ? `<p class="text-xs text-slate-600 mt-0.5">${escapeHTML(quote.clientEmail)}</p>` : ''}
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Objet de la proposition</p>
+            <p class="text-sm font-semibold text-slate-800 mt-1">${escapeHTML(quote.subject)}</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 pr-3">Désignation</th>
+                <th class="py-2.5 px-3 text-right">Qté</th>
+                <th class="py-2.5 px-3 text-right">PU HT</th>
+                <th class="py-2.5 pl-3 text-right">Total HT</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${(quote.items || []).map((it) => {
+                const lineTotal = (Number(it.qty) || 0) * (Number(it.unitPrice) || 0);
+                return `
+                  <tr>
+                    <td class="py-3 pr-3 font-medium text-slate-800">${escapeHTML(it.description)}</td>
+                    <td class="py-3 px-3 text-right text-slate-600">${escapeHTML(String(it.qty))}</td>
+                    <td class="py-3 px-3 text-right text-slate-600">${formatEuro(it.unitPrice)}</td>
+                    <td class="py-3 pl-3 text-right font-semibold text-slate-900">${formatEuro(lineTotal)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between gap-6 pt-4 border-t border-slate-200">
+          <div class="text-xs text-slate-600 max-w-md space-y-1">
+            <p class="font-bold text-slate-800">Notes & modalités</p>
+            <p>${escapeHTML(quote.notes || 'Aucune note particulière.')}</p>
+          </div>
+
+          <div class="w-full sm:w-64 space-y-1.5 text-sm">
+            <div class="flex justify-between text-slate-600">
+              <span>Sous-total HT</span>
+              <span class="font-semibold">${formatEuro(subtotal)}</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>TVA (${escapeHTML(String(quote.vatRate))} %)</span>
+              <span class="font-semibold">${formatEuro(vatAmount)}</span>
+            </div>
+            <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-300">
+              <span>Total TTC</span>
+              <span class="text-emerald-700">${formatEuro(total)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
+          <span>${escapeHTML(BRAND_NAME)} — ${BRAND_URL}</span>
+          <span>Contact : ${BRAND_EMAIL}</span>
+        </div>
+      `;
+
+      // Préparation du lien mailto
+      const subjectEncoded = encodeURIComponent(`Devis ${quote.number} — ${quote.client} (${BRAND_NAME})`);
+      const bodyEncoded = encodeURIComponent(
+        `Bonjour,\n\nVeuillez trouver les informations relatives au devis ${quote.number} (${quote.subject}) pour ${quote.client}, d'un montant total de ${formatEuro(total)} TTC.\n\nSite : ${BRAND_URL}\nContact : ${BRAND_EMAIL}`
+      );
+      const recipients = quote.clientEmail ? `${quote.clientEmail}?cc=${encodeURIComponent(BRAND_EMAIL)}` : BRAND_EMAIL;
+      document.getElementById('preview-mailto-btn').href = `mailto:${recipients}&subject=${subjectEncoded}&body=${bodyEncoded}`;
+
+      const modal = document.getElementById('quote-preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuotePreview() {
+      const modal = document.getElementById('quote-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // RENDU MODULE 3 : EMPLOI DU TEMPS HEBDOMADAIRE (07h00 - 21h00)
+    // =========================================================================
+    function renderSchedule() {
+      const monday = state.weekStart;
+      const sunday = addDays(monday, 6);
+      const todayISO = toISODate(new Date());
+
+      document.getElementById('week-range-label').textContent =
+        `${formatDateFR(monday)} au ${formatDateFR(sunday)}`;
+
+      const weekSlots = state.slots.filter((s) => s.weekStart === monday);
+      const gridEl = document.getElementById('schedule-grid');
+
+      // En-tête des 7 jours
+      const headerCells = DAYS_FR.map((dayName, idx) => {
+        const dayDate = addDays(monday, idx);
+        const isToday = dayDate === todayISO;
+        return `
+          <div class="p-2.5 text-center border-b border-l border-slate-200 dark:border-slate-800 ${
+            isToday ? 'bg-emerald-50/70 dark:bg-emerald-950/40' : 'bg-slate-50/80 dark:bg-slate-900'
+          }">
+            <p class="text-xs font-bold ${isToday ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-200'}">${dayName}</p>
+            <p class="text-[11px] ${isToday ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-400'}">${formatShortDayFR(dayDate)}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Corps horaire de 07h00 à 21h00
+      const rowsHtml = HOURS.map((hour) => {
+        const hourLabel = `${String(hour).padStart(2, '0')}:00`;
+        const dayCells = DAYS_FR.map((_, dayIdx) => {
+          // Créneaux commençant à cette heure
+          const startingSlots = weekSlots.filter((s) => Number(s.startHour) === hour && Number(s.dayIndex) === dayIdx);
+          // Indique si une case est recouverte par un créneau multi-heures précédent
+          const coveredByEarlier = weekSlots.some(
+            (s) => Number(s.dayIndex) === dayIdx && Number(s.startHour) < hour && Number(s.endHour) > hour
+          );
+
+          const slotsContent = startingSlots.map((slot) => {
+            const spanHours = Math.max(1, Number(slot.endHour) - Number(slot.startHour));
+            const styleObj = CATEGORY_STYLES[slot.category] || CATEGORY_STYLES['Administratif'];
+            const linkedQuote = state.quotes.find((q) => q.id === slot.quoteId);
+            const linkedTask = state.tasks.find((t) => t.id === slot.taskId);
+
+            return `
+              <div data-edit-slot="${escapeHTML(slot.id)}" style="min-height: ${spanHours * 46 - 6}px;" class="cursor-pointer p-2 rounded-lg border ${styleObj.card} flex flex-col justify-between hover:brightness-95 transition shadow-2xs mb-1">
+                <div>
+                  <div class="flex items-center justify-between gap-1 text-[10px] font-bold opacity-85">
+                    <span>${String(slot.startHour).padStart(2, '0')}:00–${String(slot.endHour).padStart(2, '0')}:00</span>
+                    <span class="truncate">${escapeHTML(slot.category)}</span>
+                  </div>
+                  <p class="text-xs font-bold leading-snug mt-0.5 break-words">${escapeHTML(slot.title)}</p>
+                </div>
+                ${(linkedQuote || linkedTask) ? `
+                  <div class="mt-1 flex flex-wrap gap-1">
+                    ${linkedQuote ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-950/50">${escapeHTML(linkedQuote.number)}</span>` : ''}
+                    ${linkedTask ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-950/50 truncate max-w-[110px]">${escapeHTML(linkedTask.title)}</span>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div data-cell-day="${dayIdx}" data-cell-hour="${hour}" class="group relative min-h-[50px] p-1 border-b border-l border-slate-200/80 dark:border-slate-800/80 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/20 transition">
+              ${slotsContent}
+              ${!coveredByEarlier && startingSlots.length === 0 ? `
+                <button type="button" data-quick-add-day="${dayIdx}" data-quick-add-hour="${hour}" class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-full h-full min-h-[40px] rounded-lg border border-dashed border-emerald-400/60 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition">
+                  + ${hourLabel}
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="grid grid-cols-8">
+            <div class="p-2 text-right pr-3 text-xs font-mono font-semibold text-slate-400 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-900/50 select-none">
+              ${hourLabel}
+            </div>
+            ${dayCells}
+          </div>
+        `;
+      }).join('');
+
+      gridEl.innerHTML = `
+        <div class="grid grid-cols-8 sticky top-0 z-10 bg-white dark:bg-slate-900">
+          <div class="p-2.5 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800">
+            Heure
+          </div>
+          ${headerCells}
+        </div>
+        <div>${rowsHtml}</div>
+      `;
+    }
+
+    function populateSlotHourSelects(startVal = 9, endVal = 10) {
+      const startSel = document.getElementById('slot-start');
+      const endSel = document.getElementById('slot-end');
+
+      startSel.innerHTML = HOURS.slice(0, -1).map((h) =>
+        `<option value="${h}">${String(h).padStart(2, '0')}:00</option>`
+      ).join('');
+
+      endSel.innerHTML = HOURS.slice(1).map((h) =>
+        `<option value="${h}">${String(h).padStart(2, '0')}:00</option>`
+      ).join('');
+
+      startSel.value = String(startVal);
+      endSel.value = String(Math.max(Number(startVal) + 1, Number(endVal)));
+    }
+
+    function populateSlotLinkSelects(selectedQuoteId = '', selectedTaskId = '') {
+      const qSel = document.getElementById('slot-quote');
+      const tSel = document.getElementById('slot-task');
+
+      qSel.innerHTML = `<option value="">Aucun devis</option>` + state.quotes.map((q) =>
+        `<option value="${escapeHTML(q.id)}">${escapeHTML(q.number)} — ${escapeHTML(q.client)}</option>`
+      ).join('');
+
+      tSel.innerHTML = `<option value="">Aucune tâche</option>` + state.tasks.map((t) =>
+        `<option value="${escapeHTML(t.id)}">${escapeHTML(t.title)}</option>`
+      ).join('');
+
+      qSel.value = selectedQuoteId || '';
+      tSel.value = selectedTaskId || '';
+    }
+
+    function openSlotModal(slotToEdit = null, presetDay = 0, presetHour = 9) {
+      document.getElementById('slot-id').value = slotToEdit ? slotToEdit.id : '';
+      document.getElementById('slot-modal-title').textContent = slotToEdit ? 'Modifier le créneau' : 'Nouveau créneau';
+      document.getElementById('slot-title').value = slotToEdit ? slotToEdit.title : '';
+      document.getElementById('slot-day').value = slotToEdit ? String(slotToEdit.dayIndex) : String(presetDay);
+      document.getElementById('slot-category').value = slotToEdit ? slotToEdit.category : 'Réunion client';
+      document.getElementById('slot-notes').value = slotToEdit ? (slotToEdit.notes || '') : '';
+
+      const sHour = slotToEdit ? Number(slotToEdit.startHour) : Number(presetHour);
+      const eHour = slotToEdit ? Number(slotToEdit.endHour) : Math.min(21, Number(presetHour) + 1);
+      populateSlotHourSelects(sHour, eHour);
+      populateSlotLinkSelects(slotToEdit ? slotToEdit.quoteId : '', slotToEdit ? slotToEdit.taskId : '');
+
+      const delBtn = document.getElementById('delete-slot-btn');
+      delBtn.classList.toggle('hidden', !slotToEdit);
+
+      const modal = document.getElementById('slot-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSlotModal() {
+      const modal = document.getElementById('slot-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // RENDU GLOBAL & BADGES DE NAVIGATION
+    // =========================================================================
+    function renderAll() {
+      document.getElementById('nav-quotes-count').textContent = String(state.quotes.length);
+      document.getElementById('nav-schedule-count').textContent = String(state.slots.length);
+      document.getElementById('nav-requests-count').textContent = String(requests.length);
+
+      if (state.activeTab === 'dashboard') {
+        renderDashboard();
+      } else if (state.activeTab === 'quotes') {
+        renderQuotes();
+      } else if (state.activeTab === 'schedule') {
+        renderSchedule();
+      } else if (state.activeTab === 'inbox') {
+        renderRequests();
+      }
+    }
+
+    // =========================================================================
+    // ÉCOUTEURS D'ÉVÉNEMENTS
+    // =========================================================================
+    function bindEvents() {
+      // Navigation & menu mobile
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+      document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+      document.getElementById('go-schedule-btn').addEventListener('click', () => setActiveTab('schedule'));
+      document.getElementById('refresh-requests-btn').addEventListener('click', async () => {
+        try {
+          const data = await adminFetch('/.netlify/functions/admin-data');
+          requests = Array.isArray(data.requests) ? data.requests : [];
+          renderAll();
+          showToast('Demandes actualisées.');
+        } catch (error) {
+          if (isAuthenticated) showToast(error.message, 'error');
+        }
+      });
+      document.getElementById('requests-list').addEventListener('click', async (event) => {
+        const deleteButton = event.target.closest('[data-delete-request]');
+        if (!deleteButton || !confirm('Supprimer définitivement cette demande ?')) return;
+        try {
+          await adminFetch('/.netlify/functions/admin-data', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ requestKey: deleteButton.dataset.deleteRequest })
+          });
+          requests = requests.filter((request) => request.storageKey !== deleteButton.dataset.deleteRequest);
+          renderAll();
+          showToast('Demande supprimée.');
+        } catch (error) {
+          if (isAuthenticated) showToast(error.message, 'error');
+        }
+      });
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        try {
+          await adminFetch('/.netlify/functions/admin-auth', { method: 'DELETE' });
+          showAuthScreen();
+        } catch (error) {
+          if (isAuthenticated) showToast(error.message, 'error');
+        }
+      });
+
+      // Thème clair / sombre
+      document.getElementById('desktop-theme-btn').addEventListener('click', toggleTheme);
+      document.getElementById('mobile-theme-btn').addEventListener('click', toggleTheme);
+
+      // Export / Import JSON / Réinitialisation démo / Vider
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        try {
+          const dataStr = JSON.stringify(state, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `aura-management-workspace-${toISODate(new Date())}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Export JSON téléchargé avec succès.');
+        } catch (err) {
+          showToast("Erreur lors de l'export JSON.", 'error');
+        }
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result));
+            if (!imported || typeof imported !== 'object') {
+              throw new Error('Format JSON invalide');
+            }
+            const base = createEmptyState();
+            state = {
+              ...base,
+              ...imported,
+              quotes: Array.isArray(imported.quotes) ? imported.quotes : [],
+              tasks: Array.isArray(imported.tasks) ? imported.tasks : [],
+              checklist: Array.isArray(imported.checklist) ? imported.checklist : [],
+              slots: Array.isArray(imported.slots) ? imported.slots : []
+            };
+            saveState();
+            applyTheme();
+            setActiveTab(state.activeTab || 'dashboard');
+            showToast('Données importées avec succès.');
+          } catch (err) {
+            showToast('Fichier JSON invalide ou corrompu.', 'error');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('reset-demo-btn').addEventListener('click', () => {
+        if (!confirm('Remplacer le workspace actuel par les données de démonstration ?')) return;
+        const currentTheme = state.theme;
+        state = { ...createDemoState(), theme: currentTheme };
+        saveState();
+        renderAll();
+        showToast('Données de démonstration restaurées.');
+      });
+
+      document.getElementById('clear-all-btn').addEventListener('click', () => {
+        state = createEmptyState();
+        saveState();
+        renderAll();
+        showToast('Toutes les données ont été vidées.', 'warn');
+      });
+
+      // Module 1 : Tâches & Checklist
+      document.getElementById('task-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('task-title').value.trim();
+        if (!title) return;
+
+        const newTask = {
+          id: uid('task'),
+          title,
+          client: document.getElementById('task-client').value.trim(),
+          quoteId: document.getElementById('task-quote').value,
+          priority: document.getElementById('task-priority').value,
+          status: 'À faire',
+          dueDate: document.getElementById('task-due').value || toISODate(new Date())
+        };
+
+        state.tasks.unshift(newTask);
+        saveState();
+        document.getElementById('task-title').value = '';
+        document.getElementById('task-client').value = '';
+        renderDashboard();
+        showToast('Tâche ajoutée à l’organisation.');
+      });
+
+      document.querySelectorAll('.task-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.taskStatusFilter = btn.dataset.status;
+          saveState();
+          renderDashboard();
+        });
+      });
+
+      document.getElementById('task-priority-filter').addEventListener('change', (e) => {
+        state.taskPriorityFilter = e.target.value;
+        saveState();
+        renderDashboard();
+      });
+
+      document.getElementById('tasks-list').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-task]');
+        if (toggleBtn) {
+          const task = state.tasks.find((t) => t.id === toggleBtn.dataset.toggleTask);
+          if (task) {
+            task.status = task.status === 'Terminé' ? 'À faire' : 'Terminé';
+            saveState();
+            renderDashboard();
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-task]');
+        if (delBtn) {
+          state.tasks = state.tasks.filter((t) => t.id !== delBtn.dataset.deleteTask);
+          saveState();
+          renderDashboard();
+          showToast('Tâche supprimée.');
+        }
+      });
+
+      document.getElementById('tasks-list').addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-task-status]');
+        if (!sel) return;
+        const task = state.tasks.find((t) => t.id === sel.dataset.taskStatus);
+        if (task) {
+          task.status = sel.value;
+          saveState();
+          renderDashboard();
+        }
+      });
+
+      // Checklist rapide
+      document.getElementById('checklist-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('checklist-input');
+        const text = input.value.trim();
+        if (!text) return;
+        state.checklist.push({ id: uid('chk'), text, done: false });
+        saveState();
+        input.value = '';
+        renderDashboard();
+      });
+
+      document.getElementById('checklist-items').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-chk]');
+        if (toggleBtn) {
+          const item = state.checklist.find((c) => c.id === toggleBtn.dataset.toggleChk);
+          if (item) {
+            item.done = !item.done;
+            saveState();
+            renderDashboard();
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-chk]');
+        if (delBtn) {
+          state.checklist = state.checklist.filter((c) => c.id !== delBtn.dataset.deleteChk);
+          saveState();
+          renderDashboard();
+        }
+      });
+
+      // Module 2 : Devis
+      document.getElementById('new-quote-btn').addEventListener('click', () => openQuoteModal(null));
+      document.getElementById('close-quote-modal').addEventListener('click', closeQuoteModal);
+      document.getElementById('cancel-quote-btn').addEventListener('click', closeQuoteModal);
+
+      document.querySelectorAll('.quote-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.quoteStatusFilter = btn.dataset.qstatus;
+          saveState();
+          renderQuotes();
+        });
+      });
+
+      document.getElementById('quote-search').addEventListener('input', (e) => {
+        state.quoteSearch = e.target.value;
+        renderQuotes();
+      });
+
+      document.getElementById('add-quote-item-btn').addEventListener('click', () => {
+        draftQuoteItems.push({ id: uid('item'), description: '', qty: 1, unitPrice: 0 });
+        renderQuoteItemRows();
+      });
+
+      document.getElementById('quote-vat').addEventListener('change', recalcQuoteModalTotals);
+
+      document.getElementById('quote-items-container').addEventListener('input', (e) => {
+        const idx = Number(e.target.dataset.itemIdx);
+        const field = e.target.dataset.itemField;
+        if (Number.isNaN(idx) || !field || !draftQuoteItems[idx]) return;
+        if (field === 'description') {
+          draftQuoteItems[idx].description = e.target.value;
+        } else if (field === 'qty') {
+          draftQuoteItems[idx].qty = Number(e.target.value) || 0;
+        } else if (field === 'unitPrice') {
+          draftQuoteItems[idx].unitPrice = Number(e.target.value) || 0;
+        }
+        recalcQuoteModalTotals();
+      });
+
+      document.getElementById('quote-items-container').addEventListener('click', (e) => {
+        const remBtn = e.target.closest('[data-remove-item]');
+        if (!remBtn) return;
+        const idx = Number(remBtn.dataset.removeItem);
+        if (draftQuoteItems.length > 1) {
+          draftQuoteItems.splice(idx, 1);
+          renderQuoteItemRows();
+        }
+      });
+
+      document.getElementById('quote-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const existingId = document.getElementById('quote-id').value;
+        const quoteObj = {
+          id: existingId || uid('quote'),
+          number: document.getElementById('quote-number').value.trim(),
+          issueDate: document.getElementById('quote-date').value,
+          validUntil: document.getElementById('quote-validity').value,
+          status: document.getElementById('quote-status').value,
+          client: document.getElementById('quote-client').value.trim(),
+          clientEmail: document.getElementById('quote-client-email').value.trim(),
+          vatRate: Number(document.getElementById('quote-vat').value) || 0,
+          subject: document.getElementById('quote-subject').value.trim(),
+          items: draftQuoteItems.map((it) => ({
+            id: it.id || uid('item'),
+            description: (it.description || '').trim(),
+            qty: Number(it.qty) || 0,
+            unitPrice: Number(it.unitPrice) || 0
+          })),
+          notes: document.getElementById('quote-notes').value.trim()
+        };
+
+        if (existingId) {
+          const idx = state.quotes.findIndex((q) => q.id === existingId);
+          if (idx !== -1) state.quotes[idx] = quoteObj;
+          showToast(`Devis ${quoteObj.number} mis à jour.`);
+        } else {
+          state.quotes.unshift(quoteObj);
+          showToast(`Devis ${quoteObj.number} créé.`);
+        }
+
+        saveState();
+        closeQuoteModal();
+        renderAll();
+      });
+
+      document.getElementById('quotes-list').addEventListener('click', (e) => {
+        const prevBtn = e.target.closest('[data-preview-quote]');
+        if (prevBtn) {
+          openQuotePreview(prevBtn.dataset.previewQuote);
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-quote]');
+        if (editBtn) {
+          const q = state.quotes.find((item) => item.id === editBtn.dataset.editQuote);
+          if (q) openQuoteModal(q);
+          return;
+        }
+        const dupBtn = e.target.closest('[data-duplicate-quote]');
+        if (dupBtn) {
+          const orig = state.quotes.find((item) => item.id === dupBtn.dataset.duplicateQuote);
+          if (orig) {
+            const copy = {
+              ...orig,
+              id: uid('quote'),
+              number: generateNextQuoteNumber(),
+              status: 'Brouillon',
+              issueDate: toISODate(new Date()),
+              validUntil: addDays(toISODate(new Date()), 30),
+              items: orig.items.map((it) => ({ ...it, id: uid('item') }))
+            };
+            state.quotes.unshift(copy);
+            saveState();
+            renderAll();
+            showToast(`Devis dupliqué sous le numéro ${copy.number}.`);
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-quote]');
+        if (delBtn) {
+          state.quotes = state.quotes.filter((item) => item.id !== delBtn.dataset.deleteQuote);
+          saveState();
+          renderAll();
+          showToast('Devis supprimé.');
+        }
+      });
+
+      document.getElementById('quotes-list').addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-quote-quick-status]');
+        if (!sel) return;
+        const q = state.quotes.find((item) => item.id === sel.dataset.quoteQuickStatus);
+        if (q) {
+          q.status = sel.value;
+          saveState();
+          renderQuotes();
+          document.getElementById('nav-quotes-count').textContent = String(state.quotes.length);
+          showToast(`Statut de ${q.number} : ${q.status}.`);
+        }
+      });
+
+      // Aperçu & Impression
+      document.getElementById('close-preview-modal').addEventListener('click', closeQuotePreview);
+      document.getElementById('print-quote-btn').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Module 3 : Emploi du temps
+      document.getElementById('prev-week-btn').addEventListener('click', () => {
+        state.weekStart = addDays(state.weekStart, -7);
+        saveState();
+        renderSchedule();
+      });
+
+      document.getElementById('current-week-btn').addEventListener('click', () => {
+        state.weekStart = getMondayOfWeek(toISODate(new Date()));
+        saveState();
+        renderSchedule();
+      });
+
+      document.getElementById('next-week-btn').addEventListener('click', () => {
+        state.weekStart = addDays(state.weekStart, 7);
+        saveState();
+        renderSchedule();
+      });
+
+      document.getElementById('new-slot-btn').addEventListener('click', () => openSlotModal(null, 0, 9));
+      document.getElementById('close-slot-modal').addEventListener('click', closeSlotModal);
+      document.getElementById('cancel-slot-btn').addEventListener('click', closeSlotModal);
+
+      document.getElementById('slot-start').addEventListener('change', (e) => {
+        const s = Number(e.target.value);
+        const endSel = document.getElementById('slot-end');
+        if (Number(endSel.value) <= s) {
+          endSel.value = String(Math.min(21, s + 1));
+        }
+      });
+
+      document.getElementById('schedule-grid').addEventListener('click', (e) => {
+        const editSlotEl = e.target.closest('[data-edit-slot]');
+        if (editSlotEl) {
+          const slot = state.slots.find((s) => s.id === editSlotEl.dataset.editSlot);
+          if (slot) openSlotModal(slot);
+          return;
+        }
+        const quickAddBtn = e.target.closest('[data-quick-add-day]');
+        if (quickAddBtn) {
+          const dayIdx = Number(quickAddBtn.dataset.quickAddDay);
+          const hour = Number(quickAddBtn.dataset.quickAddHour);
+          openSlotModal(null, dayIdx, hour);
+        }
+      });
+
+      document.getElementById('slot-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const startHour = Number(document.getElementById('slot-start').value);
+        const endHour = Number(document.getElementById('slot-end').value);
+        if (endHour <= startHour) {
+          showToast("L'heure de fin doit être supérieure à l'heure de début.", 'warn');
+          return;
+        }
+
+        const existingId = document.getElementById('slot-id').value;
+        const slotObj = {
+          id: existingId || uid('slot'),
+          weekStart: state.weekStart,
+          dayIndex: Number(document.getElementById('slot-day').value),
+          startHour,
+          endHour,
+          title: document.getElementById('slot-title').value.trim(),
+          category: document.getElementById('slot-category').value,
+          quoteId: document.getElementById('slot-quote').value,
+          taskId: document.getElementById('slot-task').value,
+          notes: document.getElementById('slot-notes').value.trim()
+        };
+
+        if (existingId) {
+          const idx = state.slots.findIndex((s) => s.id === existingId);
+          if (idx !== -1) state.slots[idx] = slotObj;
+          showToast('Créneau mis à jour.');
+        } else {
+          state.slots.push(slotObj);
+          showToast('Créneau ajouté à l’emploi du temps.');
+        }
+
+        saveState();
+        closeSlotModal();
+        renderAll();
+      });
+
+      document.getElementById('delete-slot-btn').addEventListener('click', () => {
+        const id = document.getElementById('slot-id').value;
+        if (!id) return;
+        state.slots = state.slots.filter((s) => s.id !== id);
+        saveState();
+        closeSlotModal();
+        renderAll();
+        showToast('Créneau supprimé.');
+      });
+    }
+
+    // Initialisation au chargement de la page
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('auth-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const submitButton = document.getElementById('auth-submit');
+        const passwordInput = document.getElementById('admin-password');
+        const errorElement = document.getElementById('auth-error');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Connexion...';
+        errorElement.classList.add('hidden');
+
+        try {
+          await adminFetch('/.netlify/functions/admin-auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: passwordInput.value })
+          });
+          passwordInput.value = '';
+          await unlockWorkspace();
+        } catch (error) {
+          showAuthScreen(error.message);
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = 'Se connecter';
+        }
+      });
+
+      initializeAdmin();
+    });
+  </script>
+</body>
+</html>
