@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "netlify dev --offline",
     "test": "node --test"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.20.1"
   }
 }

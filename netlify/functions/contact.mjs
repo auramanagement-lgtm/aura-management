@@ -38,6 +38,10 @@ export default async function handler(request) {
     return jsonResponse({ error: "Enregistrement temporairement indisponible. Réessayez ou utilisez l’e-mail direct." }, 503);
   }
 
+  if (process.env.AURA_DISABLE_EMAIL_NOTIFICATIONS === "true") {
+    return jsonResponse({ ok: true, notificationSent: false, requestKey: key }, 201);
+  }
+
   let notificationSent = false;
   try {
     const form = new URLSearchParams({

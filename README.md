@@ -12,11 +12,21 @@ Site vitrine et espace de gestion hébergés sur Netlify. Le formulaire de conta
 
 Ne pas ajouter ces secrets au dépôt. L’espace admin est accessible à `/admin.html`. Le bouton d’export JSON reste disponible pour les sauvegardes.
 
-## Vérification locale
+## Tester en local
 
 ```sh
 npm install
+npm run dev
+```
+
+Au premier lancement, copie `.env.example` vers `.env`, remplace `AURA_ADMIN_PASSWORD` et `AURA_SESSION_SECRET` par deux valeurs aléatoires (génère chacune avec `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`), puis relance `npm run dev`.
+
+Ouvre `http://localhost:8888` pour tester le site et `http://localhost:8888/admin.html` pour te connecter avec la valeur locale de `AURA_ADMIN_PASSWORD`. Le mode local désactive par défaut les e-mails et conserve ses demandes dans le stockage local Netlify, séparé du site en production. Ne définis pas `AURA_DISABLE_EMAIL_NOTIFICATIONS` sur Netlify si tu souhaites recevoir les notifications.
+
+Pour vérifier la suite de tests :
+
+```sh
 npm test
 ```
 
-Les Netlify Functions et Netlify Blobs nécessitent un déploiement Netlify pour leur fonctionnement complet.
+Le serveur local Netlify émule les Functions et Netlify Blobs ; aucun déploiement ni compte Netlify n’est nécessaire pour ces essais.
